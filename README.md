@@ -10,6 +10,10 @@
 
 Данные: [Open-Meteo](https://open-meteo.com) (без ключа), [IQAir](https://www.iqair.com) — по своему бесплатному ключу (меню → «Ключ IQAir…»); без ключа или если он просрочен, воздух берётся из Open-Meteo.
 
+## Установка
+
+Скачайте `WidgixWeather-<версия>.dmg` в [Releases](https://github.com/Bryal52/widgix-weather/releases), перетащите «Widgix Weather» в «Программы» и запустите. Приложение не нотаризовано: при первом запуске macOS его остановит — откройте «Системные настройки → Конфиденциальность и безопасность» и нажмите «Всё равно открыть». Потом добавьте виджет «Погода и календарь» (правый клик по рабочему столу → «Изменить виджеты»).
+
 ## Сборка
 
 Нужны Xcode 16+ и [XcodeGen](https://github.com/yonaskolb/XcodeGen).
@@ -17,6 +21,7 @@
 ```bash
 ./build.sh              # тесты, сборка, установка в /Applications
 ./build.sh --no-install # только собрать
+./make-dmg.sh           # собрать dist/WidgixWeather-<версия>.dmg
 swift run weather-check # только тесты
 ```
 
