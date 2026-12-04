@@ -113,10 +113,11 @@ struct WarningTag: View {
             Image(systemName: "exclamationmark.triangle.fill").font(.system(size: size - 1))
             Text(warning.title).font(.system(size: size, weight: .semibold))
         }
-        .foregroundStyle(Color(hex: 0xFFB020))
+        // Dark text on a solid amber capsule: readable on any sky, light or dark.
+        .foregroundStyle(Color.black.opacity(0.82))
         .lineLimit(1)
-        .padding(.horizontal, 6).padding(.vertical, 2)
-        .background(Capsule().fill(Color.black.opacity(0.32)))
+        .padding(.horizontal, 7).padding(.vertical, 2.5)
+        .background(Capsule().fill(Color(hex: 0xFFB020)))
         .fixedSize()
     }
 }

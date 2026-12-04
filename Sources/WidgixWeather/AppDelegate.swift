@@ -10,11 +10,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let location = LocationShare()
     private let backgrounds = BackgroundsWatcher()
     private let iqairWindow = IQAirKeyWindow()
+    private let updater = Updater()
 
     func applicationDidFinishLaunching(_ note: Notification) {
         installEditMenu()
         location.start()
         backgrounds.start()
+        updater.start()
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem.button?.image = NSImage(systemSymbolName: "cloud.sun", accessibilityDescription: "Widgix Weather")
@@ -34,11 +36,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(item(IQAir.key != nil && IQAir.keyIsBad ? "Ключ IQAir не работает — воздух из Open-Meteo…" : "Ключ IQAir… (качество воздуха)",
                           #selector(editIQAirKey)))
         menu.addItem(.separator())
+        menu.addItem(item("Проверить обновления…", #selector(checkUpdates)))
         let login = item("Запускать при входе", #selector(toggleLogin))
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(login)
         menu.addItem(item("Выйти из Widgix Weather", #selector(quit), key: "q"))
     }
+
+    @objc private func checkUpdates() { updater.check(manual: true) }
 
     private func item(_ title: String, _ action: Selector, key: String = "") -> NSMenuItem {
         let i = NSMenuItem(title: title, action: action, keyEquivalent: key)

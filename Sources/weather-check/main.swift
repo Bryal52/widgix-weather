@@ -196,6 +196,25 @@ func selftest() {
           "random changes the next day")
     try? FileManager.default.removeItem(at: bgDir)
 
+    // Updates (GitHub releases)
+    let release = #"""
+    {"tag_name":"v1.2.0","draft":false,"prerelease":false,"html_url":"https://github.com/Bryal52/widgix-weather/releases/tag/v1.2.0",
+     "body":"## Что нового\n- Города\n","assets":[{"name":"notes.txt","browser_download_url":"https://x/notes.txt"},
+     {"name":"WidgixWeather-1.2.0.dmg","browser_download_url":"https://github.com/Bryal52/widgix-weather/releases/download/v1.2.0/WidgixWeather-1.2.0.dmg"}]}
+    """#
+    let r = Updates.parse(Data(release.utf8))
+    check(r?.version == "1.2.0" && r?.notes == "## Что нового\n- Города" && r?.download?.lastPathComponent == "WidgixWeather-1.2.0.dmg"
+          && r?.page != nil, "release: version without v, notes, the DMG")
+    check(Updates.parse(Data(#"{"tag_name":"v2.0.0","draft":true}"#.utf8)) == nil
+          && Updates.parse(Data(#"{"tag_name":"v2.0.0","prerelease":true}"#.utf8)) == nil
+          && Updates.parse(Data(#"{"message":"Not Found"}"#.utf8)) == nil
+          && Updates.parse(Data(#"{"tag_name":"latest"}"#.utf8)) == nil, "drafts, pre-releases, errors, odd tags are no update")
+    check(Updates.isNewer("1.1.0", than: "1.0.0") && Updates.isNewer("1.10.0", than: "1.9.2") && Updates.isNewer("2", than: "1.9.9")
+          && !Updates.isNewer("1.0", than: "1.0.0") && !Updates.isNewer("1.0.0", than: "1.0.1"), "version order")
+    check(Updates.shouldOffer(r!, current: "1.0.0", skipped: nil) && !Updates.shouldOffer(r!, current: "1.2.0", skipped: nil)
+          && !Updates.shouldOffer(r!, current: "1.0.0", skipped: "1.2.0") && Updates.shouldOffer(r!, current: "1.0.0", skipped: "1.1.0"),
+          "offered once newer, not when skipped")
+
     print("selftest: \(passed) passed, \(failed) failed")
     exit(failed == 0 ? 0 : 1)
 }
