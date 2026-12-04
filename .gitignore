@@ -3,3 +3,6 @@
 *.xcodeproj/
 dist/
 .DS_Store
+# Личные картинки по месяцам и скрипт, который их рисует: только у автора, не в репозитории
+Resources/MonthBackgrounds/
+tools/make-month-backgrounds.swift

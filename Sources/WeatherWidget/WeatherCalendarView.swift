@@ -16,8 +16,7 @@ struct WeatherCalendarView: View {
         GeometryReader { g in
             let compact = g.size.width < 500
             let calendar = CalendarPane(key: entry.config.key, now: entry.date, interactive: interactive,
-                                        backgroundOption: entry.config.background, compact: compact,
-                                        phase: entry.report == nil ? DayPhase.guess(entry.date) : entry.phase)
+                                        backgroundOption: entry.config.background, compact: compact)
             if compact {
                 VStack(alignment: .leading, spacing: 0) {
                     let ink = renderingMode == .fullColor ? Ink.forScene(entry) : .light
@@ -514,12 +513,10 @@ struct CalendarPane: View {
     let key: String
     let now: Date
     let interactive: Bool
-    /// «По месяцу» / «Случайный» / «Без фона» / «Фон N».
+    /// «Без фона» / «Случайный» / «Фон N».
     var backgroundOption: String? = nil
     /// Large widget: the month in the lower half — smaller type and buttons.
     var compact = false
-    /// Time of day for «По месяцу»: each month has a night, dawn, day and dusk picture.
-    var phase: DayPhase = .day
     /// On the desktop macOS often draws widgets in one tint ("vibrant"): the red circle turns white
     /// and a white number on it vanishes. Then the number is cut out of the circle instead.
     @Environment(\.widgetRenderingMode) private var renderingMode
@@ -529,9 +526,8 @@ struct CalendarPane: View {
         let g = MonthGrid(offset: offset, now: now)
         let holidays = Holidays.inMonth(year: g.year, month: g.month)
         let forward = MonthStore.direction(key) >= 0
-        // «По месяцу» follows the month on screen: paging to July shows the sunflowers.
         let url = renderingMode == .fullColor
-            ? CalendarBackgrounds.pick(backgroundOption, from: CalendarBackgrounds.list(), month: g.month, phase: phase, date: now, salt: key) : nil
+            ? CalendarBackgrounds.pick(backgroundOption, from: CalendarBackgrounds.list(), date: now, salt: key) : nil
         let picture = url.flatMap(PictureCache.image)
         // Light picture → dark digits with a light halo; dark picture → white digits with a shadow.
         let ink = picture == nil ? Ink.light : Ink.on(url.flatMap(PictureCache.brightness))

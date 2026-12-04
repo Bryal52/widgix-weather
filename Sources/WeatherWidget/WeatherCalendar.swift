@@ -24,7 +24,7 @@ struct WeatherConfig: WidgetConfigurationIntent {
 /// «Случайный», «Без фона», «Фон 1»… — the pictures added through Widgix's menu.
 struct BackgroundOptions: DynamicOptionsProvider {
     func results() async throws -> [String] { CalendarBackgrounds.options(count: CalendarBackgrounds.list().count) }
-    func defaultResult() async -> String? { CalendarBackgrounds.byMonth }
+    func defaultResult() async -> String? { CalendarBackgrounds.none }
 }
 
 /// ↻ in the weather: WidgetKit reloads the widget right after this runs, which fetches the weather,

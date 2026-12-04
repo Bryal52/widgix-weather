@@ -137,9 +137,6 @@ func selftest() {
     check(Brightness.of(half, region: CGRect(x: 0, y: 0, width: 1, height: 0.5)) > 0.9 && Brightness.of(half, region: CGRect(x: 0, y: 0.5, width: 1, height: 0.5)) < 0.1,
           "region: top half white, bottom half black")
     check(Brightness.isLight(Brightness.of(colors: [0xA9D6F7, 0xD3E0EE])) && !Brightness.isLight(Brightness.of(colors: [0x0A1330, 0x1C2A5A])), "pale sky light, night sky dark")
-    let mdir = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "Resources/MonthBackgrounds")
-    let months12 = Brightness.of(file: mdir.appendingPathComponent("02-day.jpg")), months08 = Brightness.of(file: mdir.appendingPathComponent("08-night.jpg"))
-    check(months12.map(Brightness.isLight) == true && months08.map(Brightness.isLight) == false, "February snow is light, August night is dark")
 
     // Moon phase
     let iso = ISO8601DateFormatter()
@@ -169,26 +166,20 @@ func selftest() {
     let bgDir = FileManager.default.temporaryDirectory.appendingPathComponent("widgix-bg-\(UUID().uuidString)")
     try? FileManager.default.createDirectory(at: bgDir, withIntermediateDirectories: true)
     CalendarBackgrounds.folder = bgDir
-    let monthsDir = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "Resources/MonthBackgrounds")
-    CalendarBackgrounds.monthFolder = monthsDir
-    check(CalendarBackgrounds.list().isEmpty && CalendarBackgrounds.pick("Случайный", from: [], month: 12)?.lastPathComponent == "12-day.jpg",
-          "own pictures all deleted → «Случайный» shows the month's picture, not nothing")
-    check(CalendarBackgrounds.pick("Фон 2", from: [], month: 5)?.lastPathComponent == "05-day.jpg", "deleted «Фон 2» → month picture")
-    check(CalendarBackgrounds.pick("Без фона", from: [], month: 5) == nil, "only «Без фона» is bare")
-    check(CalendarBackgrounds.pick(nil, from: [], month: 3)?.lastPathComponent == "03-day.jpg", "default «По месяцу»: March by day")
-    check(CalendarBackgrounds.pick(nil, from: [], month: 8, phase: .night)?.lastPathComponent == "08-night.jpg", "August night → Perseids")
-    check((1...12).allSatisfy { m in DayPhase.allCases.allSatisfy { CalendarBackgrounds.monthPicture(m, phase: $0)?.lastPathComponent == String(format: "%02d-%@.jpg", m, $0.rawValue) } }
-          && CalendarBackgrounds.monthPicture(13) == nil, "all 48 month × time-of-day pictures exist")
+    check(CalendarBackgrounds.list().isEmpty && CalendarBackgrounds.pick("Случайный", from: []) == nil, "own pictures all deleted → no picture")
+    check(CalendarBackgrounds.pick("Фон 2", from: []) == nil, "deleted «Фон 2» → no picture")
+    check(CalendarBackgrounds.pick(nil, from: []) == nil, "default «Без фона»")
+    check(CalendarBackgrounds.pick("По месяцу", from: []) == nil, "the old «По месяцу» setting → no picture")
     var utc = Calendar(identifier: .gregorian); utc.timeZone = TimeZone(identifier: "UTC")!
     func atHour(_ h: Int) -> Date { utc.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: h))! }
     check([3, 7, 12, 18, 22].map { DayPhase.guess(atHour($0), calendar: utc) } == [.night, .dawn, .day, .dusk, .night], "time-of-day guess without weather")
     for n in ["b.jpg", "a.png", "notes.txt"] { try? Data("x".utf8).write(to: bgDir.appendingPathComponent(n)) }
     let pics = CalendarBackgrounds.list()
     check(pics.count == 2 && !pics.contains { $0.lastPathComponent == "notes.txt" }, "only pictures are listed")
-    check(CalendarBackgrounds.options(count: 2) == ["По месяцу", "Случайный", "Без фона", "Фон 1", "Фон 2"], "setting options")
+    check(CalendarBackgrounds.options(count: 2) == ["Без фона", "Случайный", "Фон 1", "Фон 2"], "setting options")
     check(CalendarBackgrounds.pick("Без фона", from: pics) == nil, "Без фона")
-    check(CalendarBackgrounds.pick("Фон 2", from: pics) == pics[1] && CalendarBackgrounds.pick("Фон 3", from: pics, month: 1)?.lastPathComponent == "01-day.jpg",
-          "fixed picture; gone → month picture")
+    check(CalendarBackgrounds.pick("Фон 2", from: pics) == pics[1] && CalendarBackgrounds.pick("Фон 3", from: pics) == nil,
+          "fixed picture; gone → no picture")
     let day1 = Date(timeIntervalSince1970: 86_400 * 100), day2 = day1.addingTimeInterval(86_400)
     check(CalendarBackgrounds.pick("Случайный", from: pics, date: day1) == CalendarBackgrounds.pick("Случайный", from: pics, date: day1.addingTimeInterval(3600)),
           "random keeps one picture all day")

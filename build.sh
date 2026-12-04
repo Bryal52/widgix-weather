@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 
 swift build -c release
-.build/release/weather-check Resources/MonthBackgrounds
+.build/release/weather-check
 
 xcodegen generate --quiet
 xcodebuild -project WidgixWeather.xcodeproj -scheme WidgixWeather -configuration Release -derivedDataPath .build/xcode -quiet build

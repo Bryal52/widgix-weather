@@ -51,7 +51,6 @@ targets:
     platform: macOS
     sources:
       - Sources/WeatherWidget
-      - { path: Resources/MonthBackgrounds, type: folder, buildPhase: resources }
     dependencies:
       - { package: WeatherCore, product: WeatherCore }
       - { sdk: WidgetKit.framework }
